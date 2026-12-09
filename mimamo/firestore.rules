@@ -1,0 +1,228 @@
+rules_version = '2';
+
+// ============================================================
+// mimamo (見守りアプリ) Firestore セキュリティルール
+//
+// 設計原則:
+//   - Watchee負担ゼロ: Cloud Functions (admin SDK) が書き込みを担う
+//   - Pair解除後アクセス遮断: status == "active" のPairが存在する場合のみ許可
+//     (Requirements 3.8 / Correctness Property 5)
+//   - GPS位置情報は扱わない (Requirements 9.4)
+// ============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ----------------------------------------------------------
+    // ヘルパー関数
+    // ----------------------------------------------------------
+
+    /// 認証済みユーザーかどうかを確認する
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    /// Cloud Functions の Admin SDK からの呼び出しかどうかを確認する
+    function isAdmin() {
+      return isAuthenticated() && request.auth.token.admin == true;
+    }
+
+    /// 呼び出しユーザーが指定した userId と一致するかを確認する
+    function isSelf(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    /// 呼び出しユーザーが指定のロールを持つかどうかを確認する
+    /// users/{uid}.role フィールドを参照する
+    function hasRole(role) {
+      return isAuthenticated()
+          && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+          && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == role;
+    }
+
+    /// Watcher が Watchee との間に active な Pair を持つかどうかを確認する
+    /// Pair 解除後 (status == "dissolved") は false を返す (Requirements 3.8, Property 5)
+    ///
+    /// 前提: pairs コレクションのドキュメントIDは "{watcherId}_{watcheeId}" 形式で保存する。
+    ///       Firestore Security Rules はコレクション横断クエリを直接サポートしないため、
+    ///       exists() + get() で active チェックを行う。
+    function hasActivePairAsWatcher(watcheeId) {
+      let pairDocId = request.auth.uid + '_' + watcheeId;
+      return isAuthenticated()
+          && exists(/databases/$(database)/documents/pairs/$(pairDocId))
+          && get(/databases/$(database)/documents/pairs/$(pairDocId)).data.watcherId == request.auth.uid
+          && get(/databases/$(database)/documents/pairs/$(pairDocId)).data.watcheeId == watcheeId
+          && get(/databases/$(database)/documents/pairs/$(pairDocId)).data.status == 'active';
+    }
+
+    // ----------------------------------------------------------
+    // users/{userId}
+    //
+    // - 読み取り: 自分自身のドキュメントのみ
+    // - 書き込み: 自分自身のドキュメントのみ (または Cloud Functions)
+    // ----------------------------------------------------------
+    match /users/{userId} {
+      allow read:   if isSelf(userId) || isAdmin();
+      allow create: if isSelf(userId) || isAdmin();
+      allow update: if isSelf(userId) || isAdmin();
+      allow delete: if isAdmin();
+    }
+
+    // ----------------------------------------------------------
+    // watchees/{watcheeId}
+    //
+    // - 読み取り:
+    //     1. Watchee 自身 (watcheeId == request.auth.uid)
+    //     2. active な Pair を持つ Watcher
+    //        → dissolved 状態のPairでは拒否 (Requirements 3.8, Property 5)
+    //     3. Cloud Functions (admin)
+    // - 書き込み:
+    //     1. Watchee 自身 (region設定など)
+    //     2. Cloud Functions (admin) — heartbeat・SafetyStatus 更新
+    //
+    // GPS座標フィールドは設計上存在しない (Requirements 9.4)
+    // ----------------------------------------------------------
+    match /watchees/{watcheeId} {
+      allow read: if isSelf(watcheeId)
+                  || isAdmin()
+                  || hasActivePairAsWatcher(watcheeId);
+
+      allow create: if isSelf(watcheeId) || isAdmin();
+      allow update: if isSelf(watcheeId) || isAdmin();
+      allow delete: if isAdmin();
+    }
+
+    // ----------------------------------------------------------
+    // pairs/{pairId}
+    //
+    // - 読み取り: 当該 Pair の watcherId または watcheeId が自分の場合
+    // - 作成:    Watcher ロールのユーザーのみ
+    //            (自分自身を watcherId にセットしている場合のみ許可)
+    // - 更新:    当該 Pair の watcherId または watcheeId が自分の場合
+    //            (Pair解除: status を dissolved に変更する操作を含む)
+    // - 削除:    当該 Pair の watcherId または watcheeId が自分の場合
+    //            (または Cloud Functions)
+    // ----------------------------------------------------------
+    match /pairs/{pairId} {
+      allow read: if isAdmin()
+                  || (isAuthenticated()
+                      && (resource.data.watcherId == request.auth.uid
+                          || resource.data.watcheeId == request.auth.uid));
+
+      allow create: if isAdmin()
+                    || (hasRole('watcher')
+                        && request.resource.data.watcherId == request.auth.uid);
+
+      allow update: if isAdmin()
+                    || (isAuthenticated()
+                        && (resource.data.watcherId == request.auth.uid
+                            || resource.data.watcheeId == request.auth.uid));
+
+      allow delete: if isAdmin()
+                    || (isAuthenticated()
+                        && (resource.data.watcherId == request.auth.uid
+                            || resource.data.watcheeId == request.auth.uid));
+    }
+
+    // ----------------------------------------------------------
+    // pairingCodes/{code}
+    //
+    // - 読み取り: 認証済みユーザー全員
+    //             (Watcher がコードを入力して検証するため)
+    // - 作成:    Watchee ロールのユーザーのみ
+    //             (自分の watcheeId をセットしている場合のみ)
+    // - 更新:    認証済みユーザー全員
+    //             (used フラグの更新を想定; Cloud Functions が主に担う)
+    // - 削除:    Cloud Functions のみ (期限切れコードの自動削除)
+    // ----------------------------------------------------------
+    match /pairingCodes/{code} {
+      allow read:   if isAuthenticated();
+      allow create: if isAdmin()
+                    || (hasRole('watchee')
+                        && request.resource.data.watcheeId == request.auth.uid);
+      allow update: if isAuthenticated() || isAdmin();
+      allow delete: if isAdmin();
+    }
+
+    // ----------------------------------------------------------
+    // alerts/{alertId}
+    //
+    // - 読み取り:
+    //     1. Watchee 自身 (resource.data.watcheeId == request.auth.uid)
+    //     2. active な Pair を持つ Watcher (Requirements 3.8)
+    //     3. Cloud Functions (admin)
+    // - 書き込み: Cloud Functions のみ
+    //             (InactivityAlert / DisasterAlert の生成・更新)
+    // ----------------------------------------------------------
+    match /alerts/{alertId} {
+      allow read: if isAdmin()
+                  || (isAuthenticated()
+                      && resource.data.watcheeId == request.auth.uid)
+                  || hasActivePairAsWatcher(resource.data.watcheeId);
+
+      allow create: if isAdmin();
+      allow update: if isAdmin();
+      allow delete: if isAdmin();
+    }
+
+    // ----------------------------------------------------------
+    // disasterEventsSent/{docId}
+    //
+    // - 読み取り・書き込み: Cloud Functions のみ
+    //   (重複送信防止のための内部管理コレクション)
+    // ----------------------------------------------------------
+    match /disasterEventsSent/{docId} {
+      allow read:   if isAdmin();
+      allow write:  if isAdmin();
+    }
+
+    // ----------------------------------------------------------
+    // pendingDisasterEvents/{eventId}
+    //
+    // - 読み取り・書き込み: Cloud Functions のみ
+    //   (pollDisasterFeed が書き込み、processDisasterEvents が読み取る内部キュー)
+    // ----------------------------------------------------------
+    match /pendingDisasterEvents/{eventId} {
+      allow read:   if isAdmin();
+      allow write:  if isAdmin();
+    }
+
+    // ----------------------------------------------------------
+    // processedFeedEntries/{entryId}
+    //
+    // - 読み取り・書き込み: Cloud Functions のみ
+    //   (フィードエントリの重複処理防止フラグ)
+    // ----------------------------------------------------------
+    match /processedFeedEntries/{entryId} {
+      allow read:   if isAdmin();
+      allow write:  if isAdmin();
+    }
+
+    // ----------------------------------------------------------
+    // systemStatus/{docId}
+    //
+    // - 読み取り: 認証済みユーザー全員
+    //   (WatcheeDetailScreen で disasterFeedStatus の degraded フラグを参照)
+    // - 書き込み: Cloud Functions のみ
+    //   (pollDisasterFeed が degraded 状態を更新)
+    // ----------------------------------------------------------
+    match /systemStatus/{docId} {
+      allow read:   if isAuthenticated();
+      allow write:  if isAdmin();
+    }
+
+    // ----------------------------------------------------------
+    // authAttempts/{key}
+    //
+    // - 読み取り・書き込み: Cloud Functions のみ、または認証済みユーザー
+    //   (AuthService が自分の試行カウントを読み書きする)
+    // - 注意: 認証前（未ログイン）のユーザーからもアクセスが発生するため
+    //         未認証ユーザーからの書き込みも許可する（ロックアウトカウント用）
+    // ----------------------------------------------------------
+    match /authAttempts/{key} {
+      allow read:   if true;   // 認証前のロックアウト確認に必要
+      allow write:  if true;   // 認証前の試行カウント更新に必要
+    }
+
+  }
+}

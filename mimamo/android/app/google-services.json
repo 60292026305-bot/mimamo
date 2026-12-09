@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "663785984198",
+    "project_id": "mimamo-app-20261102",
+    "storage_bucket": "mimamo-app-20261102.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:663785984198:android:f471c556851fda72a307c7",
+        "android_client_info": {
+          "package_name": "com.example.mimamo"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAkRo_Z2GPbSxjDaY47ibUfMlP2g4qHSek"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

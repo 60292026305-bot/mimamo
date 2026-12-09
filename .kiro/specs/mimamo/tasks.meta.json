@@ -1,0 +1,631 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1.1 Flutterプロジェクトを新規作成し、ディレクトリ構造（`lib/core`, `lib/features`, `lib/services`, `lib/models`, `test/`）を確立する": [
+      {
+        "executionId": "ec2b8ab4-5d47-4f84-936a-451d72dff52c",
+        "chatSessionId": "sess_67a3f975-905c-422c-80ba-7e8c2d65e07b",
+        "timestamp": 1791528810879
+      },
+      {
+        "executionId": "ec2b8ab4-5d47-4f84-936a-451d72dff52c",
+        "chatSessionId": "sess_67a3f975-905c-422c-80ba-7e8c2d65e07b",
+        "timestamp": 1791528820361
+      },
+      {
+        "executionId": "ec2b8ab4-5d47-4f84-936a-451d72dff52c",
+        "chatSessionId": "sess_67a3f975-905c-422c-80ba-7e8c2d65e07b",
+        "timestamp": 1791529346485
+      }
+    ],
+    "1.2 Dartデータモデルクラスを実装する": [
+      {
+        "executionId": "ec2b8ab4-5d47-4f84-936a-451d72dff52c",
+        "chatSessionId": "sess_67a3f975-905c-422c-80ba-7e8c2d65e07b",
+        "timestamp": 1791528811139
+      },
+      {
+        "executionId": "ec2b8ab4-5d47-4f84-936a-451d72dff52c",
+        "chatSessionId": "sess_67a3f975-905c-422c-80ba-7e8c2d65e07b",
+        "timestamp": 1791529349628
+      },
+      {
+        "executionId": "ec2b8ab4-5d47-4f84-936a-451d72dff52c",
+        "chatSessionId": "sess_67a3f975-905c-422c-80ba-7e8c2d65e07b",
+        "timestamp": 1791529834089
+      }
+    ],
+    "1.3 Firestoreセキュリティルールを作成する": [
+      {
+        "executionId": "ec2b8ab4-5d47-4f84-936a-451d72dff52c",
+        "chatSessionId": "sess_67a3f975-905c-422c-80ba-7e8c2d65e07b",
+        "timestamp": 1791528811232
+      },
+      {
+        "executionId": "ec2b8ab4-5d47-4f84-936a-451d72dff52c",
+        "chatSessionId": "sess_67a3f975-905c-422c-80ba-7e8c2d65e07b",
+        "timestamp": 1791529355728
+      },
+      {
+        "executionId": "ec2b8ab4-5d47-4f84-936a-451d72dff52c",
+        "chatSessionId": "sess_67a3f975-905c-422c-80ba-7e8c2d65e07b",
+        "timestamp": 1791529836431
+      }
+    ],
+    "2.1 入力バリデーション関数を実装する": [
+      {
+        "executionId": "ec2b8ab4-5d47-4f84-936a-451d72dff52c",
+        "chatSessionId": "sess_67a3f975-905c-422c-80ba-7e8c2d65e07b",
+        "timestamp": 1791528811326
+      },
+      {
+        "executionId": "ec2b8ab4-5d47-4f84-936a-451d72dff52c",
+        "chatSessionId": "sess_67a3f975-905c-422c-80ba-7e8c2d65e07b",
+        "timestamp": 1791529849011
+      },
+      {
+        "executionId": "ec2b8ab4-5d47-4f84-936a-451d72dff52c",
+        "chatSessionId": "sess_67a3f975-905c-422c-80ba-7e8c2d65e07b",
+        "timestamp": 1791530456522
+      }
+    ],
+    "2.3 `AuthService` を実装する": [
+      {
+        "executionId": "ec2b8ab4-5d47-4f84-936a-451d72dff52c",
+        "chatSessionId": "sess_67a3f975-905c-422c-80ba-7e8c2d65e07b",
+        "timestamp": 1791528811387
+      },
+      {
+        "executionId": "ec2b8ab4-5d47-4f84-936a-451d72dff52c",
+        "chatSessionId": "sess_67a3f975-905c-422c-80ba-7e8c2d65e07b",
+        "timestamp": 1791530474515
+      },
+      {
+        "executionId": "ec2b8ab4-5d47-4f84-936a-451d72dff52c",
+        "chatSessionId": "sess_67a3f975-905c-422c-80ba-7e8c2d65e07b",
+        "timestamp": 1791530948385
+      }
+    ],
+    "2.5 ロール選択・登録・認証UIを実装する": [
+      {
+        "executionId": "ec2b8ab4-5d47-4f84-936a-451d72dff52c",
+        "chatSessionId": "sess_67a3f975-905c-422c-80ba-7e8c2d65e07b",
+        "timestamp": 1791528811479
+      },
+      {
+        "executionId": "ec2b8ab4-5d47-4f84-936a-451d72dff52c",
+        "chatSessionId": "sess_67a3f975-905c-422c-80ba-7e8c2d65e07b",
+        "timestamp": 1791530952429
+      },
+      {
+        "executionId": "7093f489-cd42-4ff2-b804-34f453752d99",
+        "chatSessionId": "sess_67a3f975-905c-422c-80ba-7e8c2d65e07b",
+        "timestamp": 1791532212631
+      }
+    ],
+    "3.1 `PairingService` を実装する": [
+      {
+        "executionId": "ec2b8ab4-5d47-4f84-936a-451d72dff52c",
+        "chatSessionId": "sess_67a3f975-905c-422c-80ba-7e8c2d65e07b",
+        "timestamp": 1791528811542
+      },
+      {
+        "executionId": "ec2b8ab4-5d47-4f84-936a-451d72dff52c",
+        "chatSessionId": "sess_67a3f975-905c-422c-80ba-7e8c2d65e07b",
+        "timestamp": 1791530955781
+      },
+      {
+        "executionId": "7093f489-cd42-4ff2-b804-34f453752d99",
+        "chatSessionId": "sess_67a3f975-905c-422c-80ba-7e8c2d65e07b",
+        "timestamp": 1791531527190
+      }
+    ],
+    "3.5 ペアリングUIを実装する": [
+      {
+        "executionId": "ec2b8ab4-5d47-4f84-936a-451d72dff52c",
+        "chatSessionId": "sess_67a3f975-905c-422c-80ba-7e8c2d65e07b",
+        "timestamp": 1791528811600
+      },
+      {
+        "executionId": "7093f489-cd42-4ff2-b804-34f453752d99",
+        "chatSessionId": "sess_67a3f975-905c-422c-80ba-7e8c2d65e07b",
+        "timestamp": 1791532227480
+      },
+      {
+        "executionId": "7093f489-cd42-4ff2-b804-34f453752d99",
+        "chatSessionId": "sess_67a3f975-905c-422c-80ba-7e8c2d65e07b",
+        "timestamp": 1791533247678
+      }
+    ],
+    "4.1 地域データと `RegionService` を実装する": [
+      {
+        "executionId": "ec2b8ab4-5d47-4f84-936a-451d72dff52c",
+        "chatSessionId": "sess_67a3f975-905c-422c-80ba-7e8c2d65e07b",
+        "timestamp": 1791528811653
+      },
+      {
+        "executionId": "ec2b8ab4-5d47-4f84-936a-451d72dff52c",
+        "chatSessionId": "sess_67a3f975-905c-422c-80ba-7e8c2d65e07b",
+        "timestamp": 1791529852094
+      },
+      {
+        "executionId": "ec2b8ab4-5d47-4f84-936a-451d72dff52c",
+        "chatSessionId": "sess_67a3f975-905c-422c-80ba-7e8c2d65e07b",
+        "timestamp": 1791530456687
+      }
+    ],
+    "4.3 地域設定UIを実装する": [
+      {
+        "executionId": "ec2b8ab4-5d47-4f84-936a-451d72dff52c",
+        "chatSessionId": "sess_67a3f975-905c-422c-80ba-7e8c2d65e07b",
+        "timestamp": 1791528811706
+      },
+      {
+        "executionId": "ec2b8ab4-5d47-4f84-936a-451d72dff52c",
+        "chatSessionId": "sess_67a3f975-905c-422c-80ba-7e8c2d65e07b",
+        "timestamp": 1791530959210
+      },
+      {
+        "executionId": "7093f489-cd42-4ff2-b804-34f453752d99",
+        "chatSessionId": "sess_67a3f975-905c-422c-80ba-7e8c2d65e07b",
+        "timestamp": 1791531471088
+      },
+      {
+        "executionId": "7093f489-cd42-4ff2-b804-34f453752d99",
+        "chatSessionId": "sess_67a3f975-905c-422c-80ba-7e8c2d65e07b",
+        "timestamp": 1791532230606
+      },
+      {
+        "executionId": "7093f489-cd42-4ff2-b804-34f453752d99",
+        "chatSessionId": "sess_67a3f975-905c-422c-80ba-7e8c2d65e07b",
+        "timestamp": 1791533247856
+      }
+    ],
+    "5. チェックポイント — 認証・ペアリング・地域設定のテストを全てパスさせる": [
+      {
+        "executionId": "ec2b8ab4-5d47-4f84-936a-451d72dff52c",
+        "chatSessionId": "sess_67a3f975-905c-422c-80ba-7e8c2d65e07b",
+        "timestamp": 1791528811756
+      },
+      {
+        "executionId": "7093f489-cd42-4ff2-b804-34f453752d99",
+        "chatSessionId": "sess_67a3f975-905c-422c-80ba-7e8c2d65e07b",
+        "timestamp": 1791533259218
+      },
+      {
+        "executionId": "029a56e2-11e6-41f4-bfa1-3b7b710da959",
+        "chatSessionId": "sess_67a3f975-905c-422c-80ba-7e8c2d65e07b",
+        "timestamp": 1792040288613
+      }
+    ],
+    "6.1 ActivityMonitorServiceの中核ロジックを実装する": [
+      {
+        "executionId": "ec2b8ab4-5d47-4f84-936a-451d72dff52c",
+        "chatSessionId": "sess_67a3f975-905c-422c-80ba-7e8c2d65e07b",
+        "timestamp": 1791528811823
+      },
+      {
+        "executionId": "21decf39-9466-4f3b-a54c-85cdb585d8a0",
+        "chatSessionId": "sess_67a3f975-905c-422c-80ba-7e8c2d65e07b",
+        "timestamp": 1791873993078
+      },
+      {
+        "executionId": "21decf39-9466-4f3b-a54c-85cdb585d8a0",
+        "chatSessionId": "sess_67a3f975-905c-422c-80ba-7e8c2d65e07b",
+        "timestamp": 1791875314291
+      }
+    ],
+    "6.2 Androidバックグラウンドサービス（Foreground Service）を実装する": [
+      {
+        "executionId": "ec2b8ab4-5d47-4f84-936a-451d72dff52c",
+        "chatSessionId": "sess_67a3f975-905c-422c-80ba-7e8c2d65e07b",
+        "timestamp": 1791528811876
+      },
+      {
+        "executionId": "21decf39-9466-4f3b-a54c-85cdb585d8a0",
+        "chatSessionId": "sess_67a3f975-905c-422c-80ba-7e8c2d65e07b",
+        "timestamp": 1791875324106
+      },
+      {
+        "executionId": "98b921ed-1cdb-40fc-88b7-34fd23bcaa39",
+        "chatSessionId": "sess_67a3f975-905c-422c-80ba-7e8c2d65e07b",
+        "timestamp": 1791962467351
+      }
+    ],
+    "6.3 iOSバックグラウンド実行（BGAppRefreshTask）を実装する": [
+      {
+        "executionId": "ec2b8ab4-5d47-4f84-936a-451d72dff52c",
+        "chatSessionId": "sess_67a3f975-905c-422c-80ba-7e8c2d65e07b",
+        "timestamp": 1791528811925
+      },
+      {
+        "executionId": "21decf39-9466-4f3b-a54c-85cdb585d8a0",
+        "chatSessionId": "sess_67a3f975-905c-422c-80ba-7e8c2d65e07b",
+        "timestamp": 1791875328110
+      },
+      {
+        "executionId": "98b921ed-1cdb-40fc-88b7-34fd23bcaa39",
+        "chatSessionId": "sess_67a3f975-905c-422c-80ba-7e8c2d65e07b",
+        "timestamp": 1791962471937
+      }
+    ],
+    "6.4 InactivityAlert判定ロジックをCloud Functionとして実装する": [
+      {
+        "executionId": "ec2b8ab4-5d47-4f84-936a-451d72dff52c",
+        "chatSessionId": "sess_67a3f975-905c-422c-80ba-7e8c2d65e07b",
+        "timestamp": 1791528812006
+      },
+      {
+        "executionId": "21decf39-9466-4f3b-a54c-85cdb585d8a0",
+        "chatSessionId": "sess_67a3f975-905c-422c-80ba-7e8c2d65e07b",
+        "timestamp": 1791873997268
+      },
+      {
+        "executionId": "21decf39-9466-4f3b-a54c-85cdb585d8a0",
+        "chatSessionId": "sess_67a3f975-905c-422c-80ba-7e8c2d65e07b",
+        "timestamp": 1791875318754
+      }
+    ],
+    "7.1 気象庁XMLポーリングCloud Functionを実装する": [
+      {
+        "executionId": "ec2b8ab4-5d47-4f84-936a-451d72dff52c",
+        "chatSessionId": "sess_67a3f975-905c-422c-80ba-7e8c2d65e07b",
+        "timestamp": 1791528812079
+      },
+      {
+        "executionId": "21decf39-9466-4f3b-a54c-85cdb585d8a0",
+        "chatSessionId": "sess_67a3f975-905c-422c-80ba-7e8c2d65e07b",
+        "timestamp": 1791874001019
+      },
+      {
+        "executionId": "21decf39-9466-4f3b-a54c-85cdb585d8a0",
+        "chatSessionId": "sess_67a3f975-905c-422c-80ba-7e8c2d65e07b",
+        "timestamp": 1791875319163
+      }
+    ],
+    "7.2 DisasterAlertの地域照合・生成ロジックを実装する": [
+      {
+        "executionId": "ec2b8ab4-5d47-4f84-936a-451d72dff52c",
+        "chatSessionId": "sess_67a3f975-905c-422c-80ba-7e8c2d65e07b",
+        "timestamp": 1791528812136
+      },
+      {
+        "executionId": "21decf39-9466-4f3b-a54c-85cdb585d8a0",
+        "chatSessionId": "sess_67a3f975-905c-422c-80ba-7e8c2d65e07b",
+        "timestamp": 1791875332409
+      },
+      {
+        "executionId": "98b921ed-1cdb-40fc-88b7-34fd23bcaa39",
+        "chatSessionId": "sess_67a3f975-905c-422c-80ba-7e8c2d65e07b",
+        "timestamp": 1791962476524
+      }
+    ],
+    "8.1 FCMトークン管理と `NotificationService` を実装する": [
+      {
+        "executionId": "ec2b8ab4-5d47-4f84-936a-451d72dff52c",
+        "chatSessionId": "sess_67a3f975-905c-422c-80ba-7e8c2d65e07b",
+        "timestamp": 1791528812189
+      },
+      {
+        "executionId": "21decf39-9466-4f3b-a54c-85cdb585d8a0",
+        "chatSessionId": "sess_67a3f975-905c-422c-80ba-7e8c2d65e07b",
+        "timestamp": 1791874004588
+      },
+      {
+        "executionId": "21decf39-9466-4f3b-a54c-85cdb585d8a0",
+        "chatSessionId": "sess_67a3f975-905c-422c-80ba-7e8c2d65e07b",
+        "timestamp": 1791875319679
+      }
+    ],
+    "8.2 `sendNotification` Cloud Functionを実装する": [
+      {
+        "executionId": "ec2b8ab4-5d47-4f84-936a-451d72dff52c",
+        "chatSessionId": "sess_67a3f975-905c-422c-80ba-7e8c2d65e07b",
+        "timestamp": 1791528812242
+      },
+      {
+        "executionId": "21decf39-9466-4f3b-a54c-85cdb585d8a0",
+        "chatSessionId": "sess_67a3f975-905c-422c-80ba-7e8c2d65e07b",
+        "timestamp": 1791875336519
+      },
+      {
+        "executionId": "98b921ed-1cdb-40fc-88b7-34fd23bcaa39",
+        "chatSessionId": "sess_67a3f975-905c-422c-80ba-7e8c2d65e07b",
+        "timestamp": 1791962480874
+      }
+    ],
+    "8.3 `sendSilentPing` Cloud FunctionでiOS向けSilent Pushを実装する": [
+      {
+        "executionId": "ec2b8ab4-5d47-4f84-936a-451d72dff52c",
+        "chatSessionId": "sess_67a3f975-905c-422c-80ba-7e8c2d65e07b",
+        "timestamp": 1791528812300
+      },
+      {
+        "executionId": "21decf39-9466-4f3b-a54c-85cdb585d8a0",
+        "chatSessionId": "sess_67a3f975-905c-422c-80ba-7e8c2d65e07b",
+        "timestamp": 1791875340808
+      },
+      {
+        "executionId": "98b921ed-1cdb-40fc-88b7-34fd23bcaa39",
+        "chatSessionId": "sess_67a3f975-905c-422c-80ba-7e8c2d65e07b",
+        "timestamp": 1791962481469
+      },
+      {
+        "executionId": "98b921ed-1cdb-40fc-88b7-34fd23bcaa39",
+        "chatSessionId": "sess_67a3f975-905c-422c-80ba-7e8c2d65e07b",
+        "timestamp": 1791962486083
+      }
+    ],
+    "9. チェックポイント — バックグラウンドサービスと通知のテストを全てパスさせる": [
+      {
+        "executionId": "ec2b8ab4-5d47-4f84-936a-451d72dff52c",
+        "chatSessionId": "sess_67a3f975-905c-422c-80ba-7e8c2d65e07b",
+        "timestamp": 1791528812363
+      },
+      {
+        "executionId": "98b921ed-1cdb-40fc-88b7-34fd23bcaa39",
+        "chatSessionId": "sess_67a3f975-905c-422c-80ba-7e8c2d65e07b",
+        "timestamp": 1791962494546
+      },
+      {
+        "executionId": "98b921ed-1cdb-40fc-88b7-34fd23bcaa39",
+        "chatSessionId": "sess_67a3f975-905c-422c-80ba-7e8c2d65e07b",
+        "timestamp": 1791962515456
+      }
+    ],
+    "10.1 `LocalCacheRepository` をHiveで実装する": [
+      {
+        "executionId": "ec2b8ab4-5d47-4f84-936a-451d72dff52c",
+        "chatSessionId": "sess_67a3f975-905c-422c-80ba-7e8c2d65e07b",
+        "timestamp": 1791528812420
+      },
+      {
+        "executionId": "98b921ed-1cdb-40fc-88b7-34fd23bcaa39",
+        "chatSessionId": "sess_67a3f975-905c-422c-80ba-7e8c2d65e07b",
+        "timestamp": 1791962821776
+      },
+      {
+        "executionId": "98b921ed-1cdb-40fc-88b7-34fd23bcaa39",
+        "chatSessionId": "sess_67a3f975-905c-422c-80ba-7e8c2d65e07b",
+        "timestamp": 1791963247251
+      }
+    ],
+    "10.5 `no_response` ステータス更新Cloud Functionを実装する": [
+      {
+        "executionId": "ec2b8ab4-5d47-4f84-936a-451d72dff52c",
+        "chatSessionId": "sess_67a3f975-905c-422c-80ba-7e8c2d65e07b",
+        "timestamp": 1791528812474
+      },
+      {
+        "executionId": "98b921ed-1cdb-40fc-88b7-34fd23bcaa39",
+        "chatSessionId": "sess_67a3f975-905c-422c-80ba-7e8c2d65e07b",
+        "timestamp": 1791962825661
+      },
+      {
+        "executionId": "98b921ed-1cdb-40fc-88b7-34fd23bcaa39",
+        "chatSessionId": "sess_67a3f975-905c-422c-80ba-7e8c2d65e07b",
+        "timestamp": 1791963251826
+      }
+    ],
+    "11.1 WatcherホームUI（Watcheeリスト画面）を実装する": [
+      {
+        "executionId": "ec2b8ab4-5d47-4f84-936a-451d72dff52c",
+        "chatSessionId": "sess_67a3f975-905c-422c-80ba-7e8c2d65e07b",
+        "timestamp": 1791528812525
+      },
+      {
+        "executionId": "98b921ed-1cdb-40fc-88b7-34fd23bcaa39",
+        "chatSessionId": "sess_67a3f975-905c-422c-80ba-7e8c2d65e07b",
+        "timestamp": 1791963256835
+      },
+      {
+        "executionId": "98b921ed-1cdb-40fc-88b7-34fd23bcaa39",
+        "chatSessionId": "sess_67a3f975-905c-422c-80ba-7e8c2d65e07b",
+        "timestamp": 1791965130949
+      }
+    ],
+    "11.2 Watchee詳細画面を実装する": [
+      {
+        "executionId": "ec2b8ab4-5d47-4f84-936a-451d72dff52c",
+        "chatSessionId": "sess_67a3f975-905c-422c-80ba-7e8c2d65e07b",
+        "timestamp": 1791528812586
+      },
+      {
+        "executionId": "98b921ed-1cdb-40fc-88b7-34fd23bcaa39",
+        "chatSessionId": "sess_67a3f975-905c-422c-80ba-7e8c2d65e07b",
+        "timestamp": 1791963563838
+      },
+      {
+        "executionId": "98b921ed-1cdb-40fc-88b7-34fd23bcaa39",
+        "chatSessionId": "sess_67a3f975-905c-422c-80ba-7e8c2d65e07b",
+        "timestamp": 1791965142401
+      }
+    ],
+    "12.1 Watchee初期設定フロー（3画面以内）を実装する": [
+      {
+        "executionId": "ec2b8ab4-5d47-4f84-936a-451d72dff52c",
+        "chatSessionId": "sess_67a3f975-905c-422c-80ba-7e8c2d65e07b",
+        "timestamp": 1791528812641
+      },
+      {
+        "executionId": "98b921ed-1cdb-40fc-88b7-34fd23bcaa39",
+        "chatSessionId": "sess_67a3f975-905c-422c-80ba-7e8c2d65e07b",
+        "timestamp": 1791963567842
+      },
+      {
+        "executionId": "98b921ed-1cdb-40fc-88b7-34fd23bcaa39",
+        "chatSessionId": "sess_67a3f975-905c-422c-80ba-7e8c2d65e07b",
+        "timestamp": 1791965147180
+      }
+    ],
+    "12.2 Watcheeホーム画面（シングルスクリーン）を実装する": [
+      {
+        "executionId": "ec2b8ab4-5d47-4f84-936a-451d72dff52c",
+        "chatSessionId": "sess_67a3f975-905c-422c-80ba-7e8c2d65e07b",
+        "timestamp": 1791528812700
+      },
+      {
+        "executionId": "98b921ed-1cdb-40fc-88b7-34fd23bcaa39",
+        "chatSessionId": "sess_67a3f975-905c-422c-80ba-7e8c2d65e07b",
+        "timestamp": 1791963572187
+      },
+      {
+        "executionId": "98b921ed-1cdb-40fc-88b7-34fd23bcaa39",
+        "chatSessionId": "sess_67a3f975-905c-422c-80ba-7e8c2d65e07b",
+        "timestamp": 1791965160727
+      }
+    ],
+    "13.1 `onPairDissolved` Cloud Functionを実装する": [
+      {
+        "executionId": "ec2b8ab4-5d47-4f84-936a-451d72dff52c",
+        "chatSessionId": "sess_67a3f975-905c-422c-80ba-7e8c2d65e07b",
+        "timestamp": 1791528812755
+      },
+      {
+        "executionId": "98b921ed-1cdb-40fc-88b7-34fd23bcaa39",
+        "chatSessionId": "sess_67a3f975-905c-422c-80ba-7e8c2d65e07b",
+        "timestamp": 1791965166265
+      },
+      {
+        "executionId": "98b921ed-1cdb-40fc-88b7-34fd23bcaa39",
+        "chatSessionId": "sess_67a3f975-905c-422c-80ba-7e8c2d65e07b",
+        "timestamp": 1791966773512
+      }
+    ],
+    "14.1 全コンポーネントをRiverpod Providerで結線する": [
+      {
+        "executionId": "ec2b8ab4-5d47-4f84-936a-451d72dff52c",
+        "chatSessionId": "sess_67a3f975-905c-422c-80ba-7e8c2d65e07b",
+        "timestamp": 1791528812811
+      },
+      {
+        "executionId": "98b921ed-1cdb-40fc-88b7-34fd23bcaa39",
+        "chatSessionId": "sess_67a3f975-905c-422c-80ba-7e8c2d65e07b",
+        "timestamp": 1791965170925
+      },
+      {
+        "executionId": "98b921ed-1cdb-40fc-88b7-34fd23bcaa39",
+        "chatSessionId": "sess_67a3f975-905c-422c-80ba-7e8c2d65e07b",
+        "timestamp": 1791966778492
+      }
+    ],
+    "14.2 Firebase Emulator Suite統合テストを実装する": [
+      {
+        "executionId": "ec2b8ab4-5d47-4f84-936a-451d72dff52c",
+        "chatSessionId": "sess_67a3f975-905c-422c-80ba-7e8c2d65e07b",
+        "timestamp": 1791528812874
+      },
+      {
+        "executionId": "98b921ed-1cdb-40fc-88b7-34fd23bcaa39",
+        "chatSessionId": "sess_67a3f975-905c-422c-80ba-7e8c2d65e07b",
+        "timestamp": 1791966790005
+      },
+      {
+        "executionId": "98b921ed-1cdb-40fc-88b7-34fd23bcaa39",
+        "chatSessionId": "sess_67a3f975-905c-422c-80ba-7e8c2d65e07b",
+        "timestamp": 1792039798865
+      }
+    ],
+    "15. 最終チェックポイント — 全テストをパスさせる": [
+      {
+        "executionId": "ec2b8ab4-5d47-4f84-936a-451d72dff52c",
+        "chatSessionId": "sess_67a3f975-905c-422c-80ba-7e8c2d65e07b",
+        "timestamp": 1791528812938
+      },
+      {
+        "executionId": "98b921ed-1cdb-40fc-88b7-34fd23bcaa39",
+        "chatSessionId": "sess_67a3f975-905c-422c-80ba-7e8c2d65e07b",
+        "timestamp": 1792039803896
+      },
+      {
+        "executionId": "98b921ed-1cdb-40fc-88b7-34fd23bcaa39",
+        "chatSessionId": "sess_67a3f975-905c-422c-80ba-7e8c2d65e07b",
+        "timestamp": 1792039925407
+      }
+    ],
+    "1. プロジェクト構成・共通基盤のセットアップ": [
+      {
+        "executionId": "ec2b8ab4-5d47-4f84-936a-451d72dff52c",
+        "chatSessionId": "sess_67a3f975-905c-422c-80ba-7e8c2d65e07b",
+        "timestamp": 1791529836511
+      }
+    ],
+    "2. ユーザー登録・認証の実装": [
+      {
+        "executionId": "7093f489-cd42-4ff2-b804-34f453752d99",
+        "chatSessionId": "sess_67a3f975-905c-422c-80ba-7e8c2d65e07b",
+        "timestamp": 1791532212695
+      }
+    ],
+    "3. 家族ペアリング（Pair登録）の実装": [
+      {
+        "executionId": "7093f489-cd42-4ff2-b804-34f453752d99",
+        "chatSessionId": "sess_67a3f975-905c-422c-80ba-7e8c2d65e07b",
+        "timestamp": 1791533247794
+      }
+    ],
+    "4. Watcheeの居住地域設定の実装": [
+      {
+        "executionId": "7093f489-cd42-4ff2-b804-34f453752d99",
+        "chatSessionId": "sess_67a3f975-905c-422c-80ba-7e8c2d65e07b",
+        "timestamp": 1791533247949
+      }
+    ],
+    "6. ActivityMonitor（行動検知）サービスの実装": [
+      {
+        "executionId": "98b921ed-1cdb-40fc-88b7-34fd23bcaa39",
+        "chatSessionId": "sess_67a3f975-905c-422c-80ba-7e8c2d65e07b",
+        "timestamp": 1791962472033
+      }
+    ],
+    "7. DisasterDetector（災害検知）サービスの実装": [
+      {
+        "executionId": "98b921ed-1cdb-40fc-88b7-34fd23bcaa39",
+        "chatSessionId": "sess_67a3f975-905c-422c-80ba-7e8c2d65e07b",
+        "timestamp": 1791962476697
+      }
+    ],
+    "8. NotificationServiceの実装": [
+      {
+        "executionId": "98b921ed-1cdb-40fc-88b7-34fd23bcaa39",
+        "chatSessionId": "sess_67a3f975-905c-422c-80ba-7e8c2d65e07b",
+        "timestamp": 1791962486154
+      }
+    ],
+    "10. LocalCacheRepositoryとオフライン耐性の実装": [
+      {
+        "executionId": "98b921ed-1cdb-40fc-88b7-34fd23bcaa39",
+        "chatSessionId": "sess_67a3f975-905c-422c-80ba-7e8c2d65e07b",
+        "timestamp": 1791963251932
+      }
+    ],
+    "11. WatcherホームUI・Watchee詳細画面の実装": [
+      {
+        "executionId": "98b921ed-1cdb-40fc-88b7-34fd23bcaa39",
+        "chatSessionId": "sess_67a3f975-905c-422c-80ba-7e8c2d65e07b",
+        "timestamp": 1791965142567
+      }
+    ],
+    "12. WatcheeホームUI・初期設定フローの実装": [
+      {
+        "executionId": "98b921ed-1cdb-40fc-88b7-34fd23bcaa39",
+        "chatSessionId": "sess_67a3f975-905c-422c-80ba-7e8c2d65e07b",
+        "timestamp": 1791965160898
+      }
+    ],
+    "13. Pair解除後アクセス遮断の実装とテスト": [
+      {
+        "executionId": "98b921ed-1cdb-40fc-88b7-34fd23bcaa39",
+        "chatSessionId": "sess_67a3f975-905c-422c-80ba-7e8c2d65e07b",
+        "timestamp": 1791966773579
+      }
+    ],
+    "14. 統合・結線・E2Eテストの実装": [
+      {
+        "executionId": "98b921ed-1cdb-40fc-88b7-34fd23bcaa39",
+        "chatSessionId": "sess_67a3f975-905c-422c-80ba-7e8c2d65e07b",
+        "timestamp": 1792039799102
+      }
+    ]
+  }
+}

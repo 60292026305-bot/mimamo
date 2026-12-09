@@ -1,0 +1,45 @@
+{
+  "firestore": {
+    "rules": "firestore.rules",
+    "indexes": "firestore.indexes.json"
+  },
+  "functions": {
+    "source": "functions",
+    "runtime": "nodejs20"
+  },
+  "hosting": {
+    "public": "build/web",
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**"
+    ],
+    "rewrites": [
+      {
+        "source": "**",
+        "destination": "/index.html"
+      }
+    ]
+  },
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "mimamo-app-20261102",
+          "appId": "1:663785984198:android:f471c556851fda72a307c7",
+          "fileOutput": "android/app/google-services.json"
+        }
+      },
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "mimamo-app-20261102",
+          "configurations": {
+            "android": "1:663785984198:android:f471c556851fda72a307c7",
+            "ios": "1:663785984198:ios:1c844a4e160c097ca307c7",
+            "web": "1:663785984198:web:476e30810d8417f2a307c7"
+          }
+        }
+      }
+    }
+  }
+}
