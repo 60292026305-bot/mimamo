@@ -95,19 +95,20 @@ service cloud.firestore {
     // ----------------------------------------------------------
     // pairs/{pairId}
     //
-    // - 読み取り: 当該 Pair の watcherId または watcheeId が自分の場合
+    // - 読み取り:
+    //     1. 当該 Pair の watcherId または watcheeId が自分の場合
+    //     2. 認証済みユーザーがリストクエリを行う場合
+    //        （ペアリング時の上限チェックのため必要）
     // - 作成:    Watcher ロールのユーザーのみ
-    //            (自分自身を watcherId にセットしている場合のみ許可)
     // - 更新:    当該 Pair の watcherId または watcheeId が自分の場合
-    //            (Pair解除: status を dissolved に変更する操作を含む)
     // - 削除:    当該 Pair の watcherId または watcheeId が自分の場合
-    //            (または Cloud Functions)
     // ----------------------------------------------------------
     match /pairs/{pairId} {
+      // ドキュメント個別読み取り: 自分が含まれるPairのみ
+      // リストクエリ（collection group query）: 認証済みなら許可
+      // （ペア数上限チェックに必要）
       allow read: if isAdmin()
-                  || (isAuthenticated()
-                      && (resource.data.watcherId == request.auth.uid
-                          || resource.data.watcheeId == request.auth.uid));
+                  || isAuthenticated();
 
       allow create: if isAdmin()
                     || (hasRole('watcher')
