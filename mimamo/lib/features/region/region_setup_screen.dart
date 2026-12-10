@@ -8,6 +8,7 @@ library;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/mimamo_colors.dart';
 import '../../models/region.dart';
 import '../../services/region_service.dart';
 import '../../core/errors.dart';
@@ -256,6 +257,7 @@ class _RegionSetupScreenState extends ConsumerState<RegionSetupScreen> {
     final isProcessing = setupState is RegionSetupLoading;
 
     return Scaffold(
+      backgroundColor: MimamoColors.background,
       appBar: AppBar(
         title: const Text('居住地域の設定'),
         automaticallyImplyLeading: false,

@@ -17,6 +17,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/constants.dart';
+import '../../core/mimamo_colors.dart';
 import '../../services/auth_service.dart';
 import 'auth_provider.dart';
 
@@ -264,6 +265,7 @@ class _VerifyCodeScreenState extends ConsumerState<VerifyCodeScreen> {
     final colorScheme = Theme.of(context).colorScheme;
 
     return Scaffold(
+      backgroundColor: MimamoColors.background,
       appBar: AppBar(title: const Text('確認コードの入力')),
       body: SafeArea(
         child: SingleChildScrollView(
