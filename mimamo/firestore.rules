@@ -113,7 +113,7 @@ service cloud.firestore {
                   || isAuthenticated();
 
       allow create: if isAdmin()
-                    || (hasRole('watcher')
+                    || (isAuthenticated()
                         && request.resource.data.watcherId == request.auth.uid);
 
       allow update: if isAdmin()
@@ -141,7 +141,7 @@ service cloud.firestore {
     match /pairingCodes/{code} {
       allow read:   if isAuthenticated();
       allow create: if isAdmin()
-                    || (hasRole('watchee')
+                    || (isAuthenticated()
                         && request.resource.data.watcheeId == request.auth.uid);
       allow update: if isAuthenticated() || isAdmin();
       allow delete: if isAdmin();
