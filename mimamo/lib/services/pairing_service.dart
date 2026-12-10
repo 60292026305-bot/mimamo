@@ -206,14 +206,13 @@ class PairingService {
       }
 
       // 2. Watcheeのアクティブなペア数チェック
+      // count() は Web 未対応のため get() でドキュメントを取得して件数を数える
       final watcheeActivePairsSnapshot = await _firestore
           .collection('pairs')
           .where('watcheeId', isEqualTo: watcheeId)
           .where('status', isEqualTo: 'active')
-          .count()
           .get();
-      final watcheeActivePairCount =
-          watcheeActivePairsSnapshot.count ?? 0;
+      final watcheeActivePairCount = watcheeActivePairsSnapshot.docs.length;
       if (watcheeActivePairCount >= maxWatchersPerWatchee) {
         throw PairingException(
             'この方はすでに $maxWatchersPerWatchee 名のWatcherと連携しています。');
@@ -224,10 +223,8 @@ class PairingService {
           .collection('pairs')
           .where('watcherId', isEqualTo: watcherId)
           .where('status', isEqualTo: 'active')
-          .count()
           .get();
-      final watcherActivePairCount =
-          watcherActivePairsSnapshot.count ?? 0;
+      final watcherActivePairCount = watcherActivePairsSnapshot.docs.length;
       if (watcherActivePairCount >= maxWatcheesPerWatcher) {
         throw PairingException(
             '監視できるWatcheeの上限（$maxWatcheesPerWatcher 名）に達しています。');

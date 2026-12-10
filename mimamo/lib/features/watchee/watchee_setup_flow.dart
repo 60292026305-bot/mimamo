@@ -46,10 +46,52 @@ class WatcheeSetupFlow extends ConsumerStatefulWidget {
 
 class _WatcheeSetupFlowState extends ConsumerState<WatcheeSetupFlow> {
   SetupStep _step = SetupStep.permissionExplanation;
-
+  bool _checkingSetup = true;
 
   String get _watcheeId =>
       FirebaseAuth.instance.currentUser?.uid ?? '';
+
+  @override
+  void initState() {
+    super.initState();
+    // リロード時に初期設定済みかチェックして直接ホームへ飛ぶ
+    _checkSetupComplete();
+  }
+
+  /// Firestore で初期設定が完了済みかチェックする。
+  ///
+  /// safetyStatus が 'no_region' 以外（= 地域設定済み）か、
+  /// monitoringActive が true の場合は設定済みとみなす。
+  Future<void> _checkSetupComplete() async {
+    if (_watcheeId.isEmpty) {
+      if (mounted) setState(() => _checkingSetup = false);
+      return;
+    }
+    try {
+      final doc = await FirebaseFirestore.instance
+          .collection('watchees')
+          .doc(_watcheeId)
+          .get();
+      if (!mounted) return;
+      if (doc.exists) {
+        final data = doc.data()!;
+        final status = data['safetyStatus'] as String? ?? 'no_region';
+        final hasRegion = data['region'] != null;
+        final monitoringActive = data['monitoringActive'] as bool? ?? false;
+        // 地域設定済み、または一度でもモニタリングが有効化された場合は完了とみなす
+        if (status != 'no_region' || hasRegion || monitoringActive) {
+          setState(() {
+            _step = SetupStep.complete;
+            _checkingSetup = false;
+          });
+          return;
+        }
+      }
+    } catch (e) {
+      debugPrint('[WatcheeSetupFlow] setup チェックエラー（無視）: $e');
+    }
+    if (mounted) setState(() => _checkingSetup = false);
+  }
 
   // -------------------------------------------------------------------------
   // 権限リクエスト
@@ -80,6 +122,12 @@ class _WatcheeSetupFlowState extends ConsumerState<WatcheeSetupFlow> {
 
   @override
   Widget build(BuildContext context) {
+    // 初期設定チェック中はローディングを表示する
+    if (_checkingSetup) {
+      return const Scaffold(
+          body: Center(child: CircularProgressIndicator()));
+    }
+
     switch (_step) {
       case SetupStep.permissionExplanation:
         return _PermissionExplanationScreen(
@@ -212,14 +260,25 @@ class AppRootScreen extends ConsumerWidget {
     return StreamBuilder<User?>(
       stream: FirebaseAuth.instance.authStateChanges(),
       builder: (context, authSnapshot) {
+        // 認証状態の確認中はローディングを表示する。
+        // Web リロード時に一時的に null が流れるのを防ぐため、
+        // waiting 状態ではロール選択画面へ遷移しない。
         if (authSnapshot.connectionState == ConnectionState.waiting) {
           return const Scaffold(
               body: Center(child: CircularProgressIndicator()));
         }
 
         final user = authSnapshot.data;
+
+        // authStateChanges が none（初期値）の場合も待機する。
+        // Web では Firebase の初期化完了前に none が一瞬流れることがある。
+        if (authSnapshot.connectionState == ConnectionState.none) {
+          return const Scaffold(
+              body: Center(child: CircularProgressIndicator()));
+        }
+
         if (user == null) {
-          // 未ログイン → ロール選択画面
+          // 明示的に「未ログイン」と確定した場合のみロール選択へ
           return const RoleSelectionScreen();
         }
 
