@@ -36,8 +36,22 @@ final watcheeListProvider =
       .where('status', isEqualTo: 'active')
       .snapshots();
 
-  return pairsStream.asyncExpand((pairsSnap) {
-    if (pairsSnap.docs.isEmpty) return Stream.value(<WatcheeSummary>[]);
+  // switchMap 相当: pairs が変わるたびに下流ストリームを切り替える
+  // asyncExpand は古いサブストリームをキャンセルしないため
+  // StreamController を使って明示的に切り替える
+  final controller = StreamController<List<WatcheeSummary>>();
+  StreamSubscription? pairsSub;
+  StreamSubscription? innerSub;
+
+  pairsSub = pairsStream.listen((pairsSnap) {
+    // 古い watchees ストリームをキャンセル
+    innerSub?.cancel();
+    innerSub = null;
+
+    if (pairsSnap.docs.isEmpty) {
+      if (!controller.isClosed) controller.add(<WatcheeSummary>[]);
+      return;
+    }
 
     final watcheeIds = pairsSnap.docs
         .map((d) => d.data()['watcheeId'] as String)
@@ -52,7 +66,7 @@ final watcheeListProvider =
         .snapshots()
         .map((snap) => (watcheeId: id, snap: snap)));
 
-    return _combineWatcheeStreams(
+    final innerStream = _combineWatcheeStreams(
       watcheeStreams: watcheeStreams.toList(),
       watcheeIds: watcheeIds,
       pairIdByWatcheeId: pairIdByWatcheeId,
@@ -66,7 +80,25 @@ final watcheeListProvider =
         }
       },
     );
+
+    innerSub = innerStream.listen(
+      (data) {
+        if (!controller.isClosed) controller.add(data);
+      },
+      onError: (Object e) {
+        if (!controller.isClosed) controller.addError(e);
+      },
+    );
+  }, onError: (Object e) {
+    if (!controller.isClosed) controller.addError(e);
   });
+
+  controller.onCancel = () {
+    pairsSub?.cancel();
+    innerSub?.cancel();
+  };
+
+  return controller.stream;
 });
 
 final cachedWatcheeListProvider =
