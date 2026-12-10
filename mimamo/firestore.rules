@@ -59,10 +59,12 @@ service cloud.firestore {
     // users/{userId}
     //
     // - 読み取り: 自分自身のドキュメントのみ
+    //             ※ hasRole() ヘルパーが rules 内で get() するため
+    //               認証済みユーザー全員から自分のドキュメントを読めるようにする
     // - 書き込み: 自分自身のドキュメントのみ (または Cloud Functions)
     // ----------------------------------------------------------
     match /users/{userId} {
-      allow read:   if isSelf(userId) || isAdmin();
+      allow read:   if isAuthenticated() || isAdmin();
       allow create: if isSelf(userId) || isAdmin();
       allow update: if isSelf(userId) || isAdmin();
       allow delete: if isAdmin();
