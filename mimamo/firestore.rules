@@ -58,9 +58,8 @@ service cloud.firestore {
     // ----------------------------------------------------------
     // users/{userId}
     //
-    // - 読み取り: 自分自身のドキュメントのみ
-    //             ※ hasRole() ヘルパーが rules 内で get() するため
-    //               認証済みユーザー全員から自分のドキュメントを読めるようにする
+    // - 読み取り: 認証済みユーザー全員
+    //             ※ hasRole() ヘルパーが rules 内で get() するため必要
     // - 書き込み: 自分自身のドキュメントのみ (または Cloud Functions)
     // ----------------------------------------------------------
     match /users/{userId} {
@@ -68,6 +67,17 @@ service cloud.firestore {
       allow create: if isSelf(userId) || isAdmin();
       allow update: if isSelf(userId) || isAdmin();
       allow delete: if isAdmin();
+
+      // notifications サブコレクション
+      // - 読み取り: 自分自身のみ
+      // - 書き込み: 認証済みユーザー全員
+      //   （ペアリング確立時に相手の notifications に書き込む必要があるため）
+      match /notifications/{notifId} {
+        allow read:   if isSelf(userId) || isAdmin();
+        allow create: if isAuthenticated() || isAdmin();
+        allow update: if isAdmin();
+        allow delete: if isAdmin();
+      }
     }
 
     // ----------------------------------------------------------
