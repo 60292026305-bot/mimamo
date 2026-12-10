@@ -8,6 +8,7 @@
     "runtime": "nodejs20"
   },
   "hosting": {
+    "site": "mimamo-app-20261102",
     "public": "build/web",
     "ignore": [
       "firebase.json",

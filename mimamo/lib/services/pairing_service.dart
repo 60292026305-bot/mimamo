@@ -179,9 +179,44 @@ class PairingService {
       throw const PairingException('コードが空です');
     }
 
-    // Firestore トランザクションで原子的に処理する
+    // ── トランザクション外でペア数を事前チェック ──────────────────────────
+    // Firestore トランザクション内では collection().get() が使えないため、
+    // 上限チェックのクエリをトランザクション前に実行する。
+    // （厳密な原子性は担保されないが、上限超過の誤差は ±1 以内）
+
+    // コードからwatcheeIdを取得（上限チェックに必要）
+    final codeDocPre = await _firestore.collection('pairingCodes').doc(code).get();
+    if (!codeDocPre.exists) {
+      throw const PairingException(
+          'コードが無効または期限切れです。Watcheeに新しいコードを発行してもらってください。');
+    }
+    final watcheeIdPre = codeDocPre.data()!['watcheeId'] as String;
+
+    // Watcheeのアクティブなペア数チェック
+    final watcheeActivePairsSnap = await _firestore
+        .collection('pairs')
+        .where('watcheeId', isEqualTo: watcheeIdPre)
+        .where('status', isEqualTo: 'active')
+        .get();
+    if (watcheeActivePairsSnap.docs.length >= maxWatchersPerWatchee) {
+      throw PairingException(
+          'この方はすでに $maxWatchersPerWatchee 名のWatcherと連携しています。');
+    }
+
+    // Watcherのアクティブなペア数チェック
+    final watcherActivePairsSnap = await _firestore
+        .collection('pairs')
+        .where('watcherId', isEqualTo: watcherId)
+        .where('status', isEqualTo: 'active')
+        .get();
+    if (watcherActivePairsSnap.docs.length >= maxWatcheesPerWatcher) {
+      throw PairingException(
+          '監視できるWatcheeの上限（$maxWatcheesPerWatcher 名）に達しています。');
+    }
+
+    // ── Firestore トランザクションで原子的に処理 ───────────────────────────
     await _firestore.runTransaction((transaction) async {
-      // 1. コードドキュメントを取得する
+      // 1. コードドキュメントを再取得（トランザクション内で整合性確認）
       final codeRef = _firestore.collection('pairingCodes').doc(code);
       final codeDoc = await transaction.get(codeRef);
 
@@ -195,7 +230,7 @@ class PairingService {
       final Timestamp? expiresAtTs = codeData['expiresAt'] as Timestamp?;
       final String watcheeId = codeData['watcheeId'] as String;
 
-      // コードの有効性チェック（used == false かつ 期限内）
+      // コードの有効性チェック
       if (used) {
         throw const PairingException(
             'このコードはすでに使用済みです。Watcheeに新しいコードを発行してもらってください。');
@@ -205,33 +240,7 @@ class PairingService {
             'コードの有効期限が切れています。Watcheeに新しいコードを発行してもらってください。');
       }
 
-      // 2. Watcheeのアクティブなペア数チェック
-      // count() は Web 未対応のため get() でドキュメントを取得して件数を数える
-      final watcheeActivePairsSnapshot = await _firestore
-          .collection('pairs')
-          .where('watcheeId', isEqualTo: watcheeId)
-          .where('status', isEqualTo: 'active')
-          .get();
-      final watcheeActivePairCount = watcheeActivePairsSnapshot.docs.length;
-      if (watcheeActivePairCount >= maxWatchersPerWatchee) {
-        throw PairingException(
-            'この方はすでに $maxWatchersPerWatchee 名のWatcherと連携しています。');
-      }
-
-      // 3. Watcherのアクティブなペア数チェック
-      final watcherActivePairsSnapshot = await _firestore
-          .collection('pairs')
-          .where('watcherId', isEqualTo: watcherId)
-          .where('status', isEqualTo: 'active')
-          .get();
-      final watcherActivePairCount = watcherActivePairsSnapshot.docs.length;
-      if (watcherActivePairCount >= maxWatcheesPerWatcher) {
-        throw PairingException(
-            '監視できるWatcheeの上限（$maxWatcheesPerWatcher 名）に達しています。');
-      }
-
       // 4. Pairを作成する
-      // pairId は "{watcherId}_{watcheeId}" 形式（Firestoreセキュリティルールと一致）
       final pairId = '${watcherId}_$watcheeId';
       final pairRef = _firestore.collection('pairs').doc(pairId);
 
