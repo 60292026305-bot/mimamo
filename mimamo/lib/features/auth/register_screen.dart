@@ -1,10 +1,4 @@
-/// ユーザー登録画面。
-///
-/// メールアドレス＋パスワード、または電話番号（E.164形式）での
-/// アカウント登録に対応する。
-/// フォームバリデーションはリアルタイムでインラインエラーを表示する。
-///
-/// Requirements 2.2, 2.5, 2.6 に基づく。
+/// ユーザー登録画面（ナチュラルグリーンデザイン）。
 library;
 
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -13,23 +7,17 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/mimamo_colors.dart';
+import '../../core/mimamo_form_widgets.dart';
 import '../../core/validators.dart';
 import '../../services/auth_service.dart';
 import 'auth_provider.dart';
 import 'verify_code_screen.dart';
 
-/// ユーザー登録画面。
-///
-/// [role] に応じたウェルカムメッセージを表示し、
-/// メール / 電話番号の切り替えタブを提供する。
 class RegisterScreen extends ConsumerStatefulWidget {
-  /// 選択されたロール（Watcher または Watchee）。
   final UserRole role;
 
-  const RegisterScreen({
-    super.key,
-    required this.role,
-  });
+  const RegisterScreen({super.key, required this.role});
 
   @override
   ConsumerState<RegisterScreen> createState() => _RegisterScreenState();
@@ -37,25 +25,8 @@ class RegisterScreen extends ConsumerStatefulWidget {
 
 class _RegisterScreenState extends ConsumerState<RegisterScreen>
     with SingleTickerProviderStateMixin {
-  // ────────────────────────────────────────
-  // タブ管理
-  // ────────────────────────────────────────
-
   late final TabController _tabController;
-
-  /// true = メール認証モード、false = 電話番号認証モード。
   bool _isEmailMode = true;
-
-  // ────────────────────────────────────────
-  // フォームキー
-  // ────────────────────────────────────────
-
-  final _emailFormKey = GlobalKey<FormState>();
-  final _phoneFormKey = GlobalKey<FormState>();
-
-  // ────────────────────────────────────────
-  // テキストコントローラー
-  // ────────────────────────────────────────
 
   final _displayNameController = TextEditingController();
   final _emailController = TextEditingController();
@@ -63,35 +34,22 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen>
   final _confirmPasswordController = TextEditingController();
   final _phoneController = TextEditingController();
 
-  // ────────────────────────────────────────
-  // バリデーション状態（リアルタイム）
-  // ────────────────────────────────────────
-
   String? _displayNameError;
   String? _emailError;
   String? _passwordError;
   String? _confirmPasswordError;
   String? _phoneError;
 
-  /// パスワードの表示/非表示トグル。
   bool _passwordObscured = true;
   bool _confirmPasswordObscured = true;
-
-  // ────────────────────────────────────────
-  // ライフサイクル
-  // ────────────────────────────────────────
 
   @override
   void initState() {
     super.initState();
     _tabController = TabController(length: 2, vsync: this);
     _tabController.addListener(() {
-      setState(() {
-        _isEmailMode = _tabController.index == 0;
-      });
+      setState(() => _isEmailMode = _tabController.index == 0);
     });
-
-    // リアルタイムバリデーション: 入力があるたびにエラーを更新する
     _displayNameController.addListener(_validateDisplayNameField);
     _emailController.addListener(_validateEmailField);
     _passwordController.addListener(_validatePasswordField);
@@ -110,21 +68,15 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen>
     super.dispose();
   }
 
-  // ────────────────────────────────────────
-  // リアルタイムバリデーション
-  // ────────────────────────────────────────
-
   void _validateDisplayNameField() {
     if (_displayNameController.text.isEmpty) {
       if (_displayNameError != null) setState(() => _displayNameError = null);
       return;
     }
-    final error = _displayNameController.text.trim().isEmpty
+    final e = _displayNameController.text.trim().isEmpty
         ? 'お名前を入力してください。'
         : null;
-    if (error != _displayNameError) {
-      setState(() => _displayNameError = error);
-    }
+    if (e != _displayNameError) setState(() => _displayNameError = e);
   }
 
   void _validateEmailField() {
@@ -132,10 +84,8 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen>
       if (_emailError != null) setState(() => _emailError = null);
       return;
     }
-    final error = validateEmail(_emailController.text);
-    if (error != _emailError) {
-      setState(() => _emailError = error);
-    }
+    final e = validateEmail(_emailController.text);
+    if (e != _emailError) setState(() => _emailError = e);
   }
 
   void _validatePasswordField() {
@@ -144,27 +94,21 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen>
       _validateConfirmPasswordField();
       return;
     }
-    final error = validatePassword(_passwordController.text);
-    if (error != _passwordError) {
-      setState(() => _passwordError = error);
-    }
+    final e = validatePassword(_passwordController.text);
+    if (e != _passwordError) setState(() => _passwordError = e);
     _validateConfirmPasswordField();
   }
 
   void _validateConfirmPasswordField() {
-    final confirm = _confirmPasswordController.text;
-    if (confirm.isEmpty) {
+    final c = _confirmPasswordController.text;
+    if (c.isEmpty) {
       if (_confirmPasswordError != null) {
         setState(() => _confirmPasswordError = null);
       }
       return;
     }
-    final error = confirm != _passwordController.text
-        ? 'パスワードが一致しません。'
-        : null;
-    if (error != _confirmPasswordError) {
-      setState(() => _confirmPasswordError = error);
-    }
+    final e = c != _passwordController.text ? 'パスワードが一致しません。' : null;
+    if (e != _confirmPasswordError) setState(() => _confirmPasswordError = e);
   }
 
   void _validatePhoneField() {
@@ -172,21 +116,14 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen>
       if (_phoneError != null) setState(() => _phoneError = null);
       return;
     }
-    final error = validatePhoneNumber(_phoneController.text);
-    if (error != _phoneError) {
-      setState(() => _phoneError = error);
-    }
+    final e = validatePhoneNumber(_phoneController.text);
+    if (e != _phoneError) setState(() => _phoneError = e);
   }
-
-  // ────────────────────────────────────────
-  // 送信バリデーション（全フィールドチェック）
-  // ────────────────────────────────────────
 
   bool _validateAll() {
     final nameError = _displayNameController.text.trim().isEmpty
         ? 'お名前を入力してください。'
         : null;
-
     if (_isEmailMode) {
       final emailError = validateEmail(_emailController.text);
       final passwordError = validatePassword(_passwordController.text);
@@ -195,14 +132,12 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen>
           : (_confirmPasswordController.text != _passwordController.text
               ? 'パスワードが一致しません。'
               : null);
-
       setState(() {
         _displayNameError = nameError;
         _emailError = emailError;
         _passwordError = passwordError;
         _confirmPasswordError = confirmError;
       });
-
       return nameError == null &&
           emailError == null &&
           passwordError == null &&
@@ -217,15 +152,9 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen>
     }
   }
 
-  // ────────────────────────────────────────
-  // 登録アクション
-  // ────────────────────────────────────────
-
   Future<void> _onRegister() async {
     if (!_validateAll()) return;
-
     final notifier = ref.read(authNotifierProvider.notifier);
-
     if (_isEmailMode) {
       await notifier.registerWithEmail(
         email: _emailController.text.trim(),
@@ -243,51 +172,39 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen>
     }
   }
 
-  // ────────────────────────────────────────
-  // 状態変化の監視（画面遷移・エラー表示）
-  // ────────────────────────────────────────
-
   void _handleAuthState(AuthFlowState state) {
     if (state is AuthFlowSuccess) {
-      // 登録成功: displayName を Firestore に保存する
       _saveDisplayName();
       ref.read(authNotifierProvider.notifier).reset();
-      Navigator.of(context).popUntil((route) => route.isFirst);
+      Navigator.of(context).popUntil((r) => r.isFirst);
     } else if (state is AuthFlowAwaitingCode) {
-      // 電話番号認証: コード入力画面へ遷移（displayName を渡す）
-      Navigator.of(context).push(
-        MaterialPageRoute<void>(
-          builder: (_) => VerifyCodeScreen(
-            role: widget.role,
-            pendingDisplayName: _displayNameController.text.trim(),
-          ),
+      Navigator.of(context).push(MaterialPageRoute<void>(
+        builder: (_) => VerifyCodeScreen(
+          role: widget.role,
+          pendingDisplayName: _displayNameController.text.trim(),
         ),
-      );
+      ));
       ref.read(authNotifierProvider.notifier).reset();
     } else if (state is AuthFlowError) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(state.message),
-          backgroundColor: Theme.of(context).colorScheme.error,
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text(state.message),
+        backgroundColor: MimamoColors.alertDanger,
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      ));
       ref.read(authNotifierProvider.notifier).reset();
     } else if (state is AuthFlowLockedOut) {
-      Navigator.of(context).push(
-        MaterialPageRoute<void>(
-          builder: (_) => VerifyCodeScreen(
-            role: widget.role,
-            initialLockedUntil: state.lockedUntil,
-            pendingDisplayName: _displayNameController.text.trim(),
-          ),
+      Navigator.of(context).push(MaterialPageRoute<void>(
+        builder: (_) => VerifyCodeScreen(
+          role: widget.role,
+          initialLockedUntil: state.lockedUntil,
+          pendingDisplayName: _displayNameController.text.trim(),
         ),
-      );
+      ));
       ref.read(authNotifierProvider.notifier).reset();
     }
   }
 
-  /// Firebase Auth のカレントユーザーの displayName を Firestore に保存する。
   Future<void> _saveDisplayName() async {
     final uid = FirebaseAuth.instance.currentUser?.uid;
     final name = _displayNameController.text.trim();
@@ -298,7 +215,6 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen>
           .doc(uid)
           .update({'displayName': name});
     } catch (e) {
-      // displayName 保存の失敗はサイレントに無視する
       debugPrint('[RegisterScreen] displayName 保存失敗: $e');
     }
   }
@@ -310,287 +226,206 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen>
   @override
   Widget build(BuildContext context) {
     final authState = ref.watch(authNotifierProvider);
-
     ref.listen<AuthFlowState>(authNotifierProvider, (_, next) {
       _handleAuthState(next);
     });
-
     final isLoading = authState is AuthFlowLoading;
-    final colorScheme = Theme.of(context).colorScheme;
 
     return Scaffold(
+      backgroundColor: MimamoColors.background,
       appBar: AppBar(
         title: const Text('アカウント作成'),
         bottom: TabBar(
           controller: _tabController,
+          labelColor: Colors.white,
+          unselectedLabelColor: Colors.white70,
+          indicatorColor: Colors.white,
+          indicatorWeight: 3,
           tabs: const [
             Tab(text: 'メールアドレス'),
             Tab(text: '電話番号'),
           ],
         ),
       ),
-      body: SafeArea(
-        child: TabBarView(
-          controller: _tabController,
-          children: [
-            _buildEmailForm(isLoading, colorScheme),
-            _buildPhoneForm(isLoading, colorScheme),
-          ],
-        ),
+      body: TabBarView(
+        controller: _tabController,
+        children: [
+          _buildEmailForm(isLoading),
+          _buildPhoneForm(isLoading),
+        ],
       ),
     );
   }
 
-  // ────────────────────────────────────────
-  // 共通: 名前入力フィールド
-  // ────────────────────────────────────────
-
-  Widget _buildDisplayNameField(bool isLoading) {
-    return TextField(
-      controller: _displayNameController,
-      decoration: InputDecoration(
-        labelText: 'お名前（表示名）',
-        hintText: '例：田中 太郎',
-        prefixIcon: const Icon(Icons.person_outline),
-        border: const OutlineInputBorder(),
-        errorText: _displayNameError,
-        errorMaxLines: 2,
-        helperText: '見守る方に表示される名前です',
-      ),
-      keyboardType: TextInputType.name,
-      textInputAction: TextInputAction.next,
-      textCapitalization: TextCapitalization.words,
-      enabled: !isLoading,
-    );
-  }
-
-  // ────────────────────────────────────────
-  // メール登録フォーム
-  // ────────────────────────────────────────
-
-  Widget _buildEmailForm(bool isLoading, ColorScheme colorScheme) {
-    return SingleChildScrollView(
-      padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 32.0),
-      child: Form(
-        key: _emailFormKey,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            _buildRoleChip(colorScheme),
-            const SizedBox(height: 28.0),
-
-            // 名前
-            _buildDisplayNameField(isLoading),
-            const SizedBox(height: 20.0),
-
-            // メールアドレス
-            TextField(
-              controller: _emailController,
-              decoration: InputDecoration(
-                labelText: 'メールアドレス',
-                hintText: 'example@mail.com',
-                prefixIcon: const Icon(Icons.email_outlined),
-                border: const OutlineInputBorder(),
-                errorText: _emailError,
-                errorMaxLines: 2,
-              ),
-              keyboardType: TextInputType.emailAddress,
-              textInputAction: TextInputAction.next,
-              autocorrect: false,
-              enabled: !isLoading,
-            ),
-            const SizedBox(height: 20.0),
-
-            // パスワード
-            TextField(
-              controller: _passwordController,
-              decoration: InputDecoration(
-                labelText: 'パスワード',
-                hintText: '8〜128文字（大文字・小文字・数字を含む）',
-                prefixIcon: const Icon(Icons.lock_outline),
-                border: const OutlineInputBorder(),
-                errorText: _passwordError,
-                errorMaxLines: 3,
-                suffixIcon: IconButton(
-                  icon: Icon(
-                    _passwordObscured
-                        ? Icons.visibility_outlined
-                        : Icons.visibility_off_outlined,
-                  ),
-                  onPressed: () =>
-                      setState(() => _passwordObscured = !_passwordObscured),
-                  tooltip: _passwordObscured ? 'パスワードを表示' : 'パスワードを非表示',
-                ),
-              ),
-              obscureText: _passwordObscured,
-              textInputAction: TextInputAction.next,
-              enabled: !isLoading,
-            ),
-            const SizedBox(height: 20.0),
-
-            // パスワード（確認）
-            TextField(
-              controller: _confirmPasswordController,
-              decoration: InputDecoration(
-                labelText: 'パスワード（確認）',
-                hintText: '同じパスワードをもう一度入力',
-                prefixIcon: const Icon(Icons.lock_outline),
-                border: const OutlineInputBorder(),
-                errorText: _confirmPasswordError,
-                errorMaxLines: 2,
-                suffixIcon: IconButton(
-                  icon: Icon(
-                    _confirmPasswordObscured
-                        ? Icons.visibility_outlined
-                        : Icons.visibility_off_outlined,
-                  ),
-                  onPressed: () => setState(
-                      () => _confirmPasswordObscured = !_confirmPasswordObscured),
-                  tooltip:
-                      _confirmPasswordObscured ? 'パスワードを表示' : 'パスワードを非表示',
-                ),
-              ),
-              obscureText: _confirmPasswordObscured,
-              textInputAction: TextInputAction.done,
-              onSubmitted: (_) => isLoading ? null : _onRegister(),
-              enabled: !isLoading,
-            ),
-            const SizedBox(height: 32.0),
-
-            // 登録ボタン
-            FilledButton(
-              onPressed: isLoading ? null : _onRegister,
-              style: FilledButton.styleFrom(
-                padding: const EdgeInsets.symmetric(vertical: 16.0),
-                textStyle: const TextStyle(fontSize: 16.0),
-              ),
-              child: isLoading
-                  ? const SizedBox(
-                      width: 24,
-                      height: 24,
-                      child: CircularProgressIndicator(
-                          strokeWidth: 2.5, color: Colors.white),
-                    )
-                  : const Text('アカウントを作成する'),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  // ────────────────────────────────────────
-  // 電話番号登録フォーム
-  // ────────────────────────────────────────
-
-  Widget _buildPhoneForm(bool isLoading, ColorScheme colorScheme) {
-    return SingleChildScrollView(
-      padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 32.0),
-      child: Form(
-        key: _phoneFormKey,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            _buildRoleChip(colorScheme),
-            const SizedBox(height: 28.0),
-
-            // 名前
-            _buildDisplayNameField(isLoading),
-            const SizedBox(height: 20.0),
-
-            // 電話番号
-            TextField(
-              controller: _phoneController,
-              decoration: InputDecoration(
-                labelText: '電話番号（国際形式）',
-                hintText: '+819012345678',
-                prefixIcon: const Icon(Icons.phone_outlined),
-                border: const OutlineInputBorder(),
-                helperText: '「+」から始まる国際番号形式で入力してください',
-                errorText: _phoneError,
-                errorMaxLines: 2,
-              ),
-              keyboardType: TextInputType.phone,
-              textInputAction: TextInputAction.done,
-              inputFormatters: [
-                FilteringTextInputFormatter.allow(RegExp(r'[+0-9]')),
-              ],
-              onSubmitted: (_) => isLoading ? null : _onRegister(),
-              enabled: !isLoading,
-            ),
-            const SizedBox(height: 16.0),
-
-            // 説明文
-            Container(
-              padding: const EdgeInsets.all(12.0),
-              decoration: BoxDecoration(
-                color: colorScheme.surfaceContainerHighest,
-                borderRadius: BorderRadius.circular(8.0),
-              ),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Icon(
-                    Icons.info_outline,
-                    size: 16.0,
-                    color: colorScheme.onSurfaceVariant,
-                  ),
-                  const SizedBox(width: 8.0),
-                  Expanded(
-                    child: Text(
-                      'SMS（ショートメッセージ）で6桁の確認コードを送ります。\n入力後にアカウントの設定が完了します。',
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: colorScheme.onSurfaceVariant,
-                          ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 32.0),
-
-            // 登録ボタン
-            FilledButton(
-              onPressed: isLoading ? null : _onRegister,
-              style: FilledButton.styleFrom(
-                padding: const EdgeInsets.symmetric(vertical: 16.0),
-                textStyle: const TextStyle(fontSize: 16.0),
-              ),
-              child: isLoading
-                  ? const SizedBox(
-                      width: 24,
-                      height: 24,
-                      child: CircularProgressIndicator(
-                          strokeWidth: 2.5, color: Colors.white),
-                    )
-                  : const Text('確認コードを送る'),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  // ────────────────────────────────────────
-  // 共通ウィジェット
-  // ────────────────────────────────────────
-
-  Widget _buildRoleChip(ColorScheme colorScheme) {
+  Widget _buildRoleChip() {
     final label = widget.role == UserRole.watcher
         ? '見守る側（Watcher）'
         : '見守られる側（Watchee）';
     final icon =
         widget.role == UserRole.watcher ? Icons.favorite_outline : Icons.elderly;
-
-    return Row(
-      children: [
-        Chip(
-          avatar: Icon(icon, size: 18.0),
-          label: Text(label),
-          backgroundColor: colorScheme.primaryContainer,
-          labelStyle: TextStyle(color: colorScheme.onPrimaryContainer),
+    return Row(children: [
+      Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+        decoration: BoxDecoration(
+          color: MimamoColors.primaryContainer,
+          borderRadius: BorderRadius.circular(20),
         ),
-      ],
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          Icon(icon, size: 16, color: MimamoColors.primaryDark),
+          const SizedBox(width: 6),
+          Text(label,
+              style: const TextStyle(
+                  fontSize: 13,
+                  color: MimamoColors.primaryDark,
+                  fontWeight: FontWeight.w600)),
+        ]),
+      ),
+    ]);
+  }
+
+  Widget _buildDisplayNameField(bool isLoading) {
+    return MimamoTextField(
+      controller: _displayNameController,
+      label: 'お名前（表示名）',
+      hint: '例：田中 太郎',
+      icon: Icons.person_outline,
+      errorText: _displayNameError,
+      helperText: '見守る方に表示される名前です',
+      enabled: !isLoading,
+    );
+  }
+
+  Widget _buildEmailForm(bool isLoading) {
+    return SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(24, 28, 24, 40),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _buildRoleChip(),
+          const SizedBox(height: 24),
+          _buildDisplayNameField(isLoading),
+          const SizedBox(height: 16),
+          MimamoTextField(
+            controller: _emailController,
+            label: 'メールアドレス',
+            hint: 'example@mail.com',
+            icon: Icons.email_outlined,
+            errorText: _emailError,
+            keyboardType: TextInputType.emailAddress,
+            autocorrect: false,
+            enabled: !isLoading,
+          ),
+          const SizedBox(height: 16),
+          MimamoTextField(
+            controller: _passwordController,
+            label: 'パスワード',
+            hint: '8〜128文字（大文字・小文字・数字を含む）',
+            icon: Icons.lock_outline,
+            errorText: _passwordError,
+            obscureText: _passwordObscured,
+            enabled: !isLoading,
+            suffix: IconButton(
+              icon: Icon(
+                _passwordObscured
+                    ? Icons.visibility_outlined
+                    : Icons.visibility_off_outlined,
+                size: 20,
+                color: MimamoColors.textSecondary,
+              ),
+              onPressed: () =>
+                  setState(() => _passwordObscured = !_passwordObscured),
+            ),
+          ),
+          const SizedBox(height: 16),
+          MimamoTextField(
+            controller: _confirmPasswordController,
+            label: 'パスワード（確認）',
+            hint: '同じパスワードをもう一度',
+            icon: Icons.lock_outline,
+            errorText: _confirmPasswordError,
+            obscureText: _confirmPasswordObscured,
+            enabled: !isLoading,
+            onSubmitted: (_) => isLoading ? null : _onRegister(),
+            suffix: IconButton(
+              icon: Icon(
+                _confirmPasswordObscured
+                    ? Icons.visibility_outlined
+                    : Icons.visibility_off_outlined,
+                size: 20,
+                color: MimamoColors.textSecondary,
+              ),
+              onPressed: () => setState(
+                  () => _confirmPasswordObscured = !_confirmPasswordObscured),
+            ),
+          ),
+          const SizedBox(height: 28),
+          MimamoSubmitButton(
+            label: 'アカウントを作成する',
+            isLoading: isLoading,
+            onPressed: _onRegister,
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildPhoneForm(bool isLoading) {
+    return SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(24, 28, 24, 40),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _buildRoleChip(),
+          const SizedBox(height: 24),
+          _buildDisplayNameField(isLoading),
+          const SizedBox(height: 16),
+          MimamoTextField(
+            controller: _phoneController,
+            label: '電話番号（国際形式）',
+            hint: '+819012345678',
+            icon: Icons.phone_outlined,
+            errorText: _phoneError,
+            helperText: '「+」から始まる国際番号形式で入力してください',
+            keyboardType: TextInputType.phone,
+            inputFormatters: [
+              FilteringTextInputFormatter.allow(RegExp(r'[+0-9]'))
+            ],
+            onSubmitted: (_) => isLoading ? null : _onRegister(),
+            enabled: !isLoading,
+          ),
+          const SizedBox(height: 14),
+          Container(
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: MimamoColors.primaryContainer.withValues(alpha: 0.5),
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Icon(Icons.info_outline,
+                    size: 16, color: MimamoColors.primary),
+                const SizedBox(width: 8),
+                const Expanded(
+                  child: Text(
+                    'SMSで6桁の確認コードを送ります。\n入力後にアカウントの設定が完了します。',
+                    style: TextStyle(
+                        fontSize: 13,
+                        color: MimamoColors.textSecondary,
+                        height: 1.5),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 28),
+          MimamoSubmitButton(
+            label: '確認コードを送る',
+            isLoading: isLoading,
+            onPressed: _onRegister,
+          ),
+        ],
+      ),
     );
   }
 }
