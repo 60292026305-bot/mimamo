@@ -35,6 +35,7 @@ if (admin.apps.length === 0) {
 }
 
 const db = admin.firestore();
+const messaging = admin.messaging();
 
 // ─── 定数 ────────────────────────────────────────────────────────────────────
 
@@ -45,6 +46,152 @@ const ALERT_WINDOW_END_HOUR = 23;
 const NO_RESPONSE_THRESHOLD_MS = 24 * 60 * 60 * 1000;
 const BATTERY_WARNING_THRESHOLD = 15;
 const JMA_FEED_URL = "https://www.data.jma.go.jp/developer/xml/feed/extra.xml";
+
+// ─── FCM 送信ヘルパー ────────────────────────────────────────────────────────
+
+interface FcmPayload {
+  watcheeId: string;
+  notifType: string;
+  title: string;
+  body: string;
+  data?: Record<string, string>;
+}
+
+/**
+ * Watchee にペアリングされている全 Watcher に FCM プッシュ通知を送る。
+ * fcmTokens が空のユーザーはスキップする。
+ */
+async function sendFcmToWatchers(payload: FcmPayload): Promise<void> {
+  const { watcheeId, notifType, title, body, data = {} } = payload;
+
+  // アクティブなペアを取得
+  const pairsSnap = await db
+    .collection("pairs")
+    .where("watcheeId", "==", watcheeId)
+    .where("status", "==", "active")
+    .get();
+
+  if (pairsSnap.empty) return;
+
+  // Watchee の表示名を取得
+  let watcheeName = "見守られる方";
+  try {
+    const userDoc = await db.collection("users").doc(watcheeId).get();
+    const name = userDoc.data()?.displayName as string | undefined;
+    if (name && name.trim().length > 0) watcheeName = name.trim();
+  } catch { /* 無視 */ }
+
+  const dataPayload: Record<string, string> = {
+    notifType,
+    watcheeId,
+    watcheeName,
+    ...data,
+  };
+
+  for (const pairDoc of pairsSnap.docs) {
+    const watcherId = pairDoc.data().watcherId as string;
+    try {
+      const watcherDoc = await db.collection("users").doc(watcherId).get();
+      const fcmTokens: string[] = watcherDoc.data()?.fcmTokens ?? [];
+      if (fcmTokens.length === 0) continue;
+
+      // 500 トークンずつチャンク送信
+      const chunkSize = 500;
+      for (let i = 0; i < fcmTokens.length; i += chunkSize) {
+        const tokenChunk = fcmTokens.slice(i, i + chunkSize);
+        try {
+          const response = await messaging.sendEachForMulticast({
+            tokens: tokenChunk,
+            notification: { title, body },
+            data: dataPayload,
+            android: {
+              priority: "high",
+              notification: { channelId: "safety_alerts" },
+            },
+            apns: {
+              payload: {
+                aps: { alert: { title, body }, sound: "default", badge: 1 },
+              },
+            },
+          });
+          console.log(
+            `[FCM] 送信: watcherId=${watcherId}, success=${response.successCount}, failure=${response.failureCount}`
+          );
+        } catch (err) {
+          console.error(`[FCM] 送信エラー: watcherId=${watcherId}`, err);
+        }
+      }
+    } catch (err) {
+      console.error(`[FCM] Watcher 情報取得エラー: watcherId=${watcherId}`, err);
+    }
+  }
+}
+
+/**
+ * 通知タイプから FCM のタイトル・本文を生成する。
+ */
+function buildFcmMessage(
+  notifType: string,
+  watcheeName: string
+): { title: string; body: string } {
+  switch (notifType) {
+    case "inactivity_alert":
+      return {
+        title: `${watcheeName}さんの安否を確認してください`,
+        body: `${watcheeName}さんから長時間応答がありません。`,
+      };
+    case "inactivity_resolved":
+      return {
+        title: "安否が確認できました",
+        body: `${watcheeName}さんの活動が確認されました。`,
+      };
+    case "disaster_alert":
+      return {
+        title: "災害が発生しました",
+        body: `${watcheeName}さんの地域で災害が発生しています。`,
+      };
+    case "disaster_resolved":
+      return {
+        title: "災害警報が解除されました",
+        body: `${watcheeName}さんの地域の警報が解除されました。`,
+      };
+    case "no_response_detected":
+      return {
+        title: "応答がありません",
+        body: `${watcheeName}さんから24時間以上応答がありません。`,
+      };
+    case "no_response_resolved":
+      return {
+        title: "接続が回復しました",
+        body: `${watcheeName}さんの接続が回復しました。`,
+      };
+    case "battery_low":
+      return {
+        title: "バッテリーが低下しています",
+        body: `${watcheeName}さんのスマホのバッテリーが少なくなっています。`,
+      };
+    case "battery_recovered":
+      return {
+        title: "バッテリーが回復しました",
+        body: `${watcheeName}さんのスマホのバッテリーが回復しました。`,
+      };
+    case "monitoring_suspended":
+      return {
+        title: "見守りが一時停止しています",
+        body: `${watcheeName}さんの見守りが一時停止されています。`,
+      };
+    case "monitoring_resumed":
+      return {
+        title: "見守りが再開されました",
+        body: `${watcheeName}さんの見守りが再開されました。`,
+      };
+    default:
+      return {
+        title: "mimamo からのお知らせ",
+        body: `${watcheeName}さんに関するお知らせがあります。`,
+      };
+  }
+}
 
 // ─── 1. checkInactivity ──────────────────────────────────────────────────────
 
@@ -118,6 +265,14 @@ async function runCheckInactivity(): Promise<void> {
           safetyStatus: "inactive_alert",
         });
         await batch.commit();
+
+        // FCM プッシュ通知を送信
+        await sendFcmToWatchers({
+          watcheeId,
+          notifType: "inactivity_alert",
+          ...buildFcmMessage("inactivity_alert", "見守られる方"),
+        });
+
         console.log(`[checkInactivity] InactivityAlert 生成: ${watcheeId}`);
       })()
     );
@@ -167,9 +322,25 @@ async function runCheckNoResponse(): Promise<void> {
             });
           }
           await batch.commit();
+
+          // FCM プッシュ通知を送信
+          await sendFcmToWatchers({
+            watcheeId,
+            notifType: "no_response_detected",
+            ...buildFcmMessage("no_response_detected", "見守られる方"),
+          });
+
           console.log(`[checkNoResponse] no_response 検知: ${watcheeId}`);
         } else if (!isUnresponsive && currentStatus === "no_response") {
           await db.collection("watchees").doc(watcheeId).update({ safetyStatus: "normal" });
+
+          // FCM プッシュ通知（回復）を送信
+          await sendFcmToWatchers({
+            watcheeId,
+            notifType: "no_response_resolved",
+            ...buildFcmMessage("no_response_resolved", "見守られる方"),
+          });
+
           console.log(`[checkNoResponse] 接続回復: ${watcheeId}`);
         }
       })()
@@ -204,9 +375,24 @@ async function runCheckBatteryLevel(): Promise<void> {
         if (isLow && currentStatus !== "warning_battery" &&
             currentStatus !== "disaster_alert" && currentStatus !== "no_response") {
           await db.collection("watchees").doc(watcheeId).update({ safetyStatus: "warning_battery" });
+
+          await sendFcmToWatchers({
+            watcheeId,
+            notifType: "battery_low",
+            ...buildFcmMessage("battery_low", "見守られる方"),
+            data: { batteryLevel: String(batteryLevel) },
+          });
+
           console.log(`[checkBatteryLevel] バッテリー低下: ${watcheeId} ${batteryLevel}%`);
         } else if (!isLow && currentStatus === "warning_battery") {
           await db.collection("watchees").doc(watcheeId).update({ safetyStatus: "normal" });
+
+          await sendFcmToWatchers({
+            watcheeId,
+            notifType: "battery_recovered",
+            ...buildFcmMessage("battery_recovered", "見守られる方"),
+          });
+
           console.log(`[checkBatteryLevel] バッテリー回復: ${watcheeId}`);
         }
       })()
@@ -309,6 +495,10 @@ async function runPollDisasterFeed(): Promise<void> {
       continue;
     }
 
+    // commit 前に通知対象の watcheeId を収集
+    const disasterAlertWatcheeIds: string[] = [];
+    const resolvedWatcheeIds: string[] = [];
+
     // Watchee 地域照合
     const watchees = await db.collection("watchees").get();
     const batch = db.batch();
@@ -334,6 +524,7 @@ async function runPollDisasterFeed(): Promise<void> {
         // 解消
         if (wData.safetyStatus === "disaster_alert") {
           batch.update(db.collection("watchees").doc(watcheeId), { safetyStatus: "normal" });
+          resolvedWatcheeIds.push(watcheeId);
         }
       } else {
         // 新規アラート
@@ -351,10 +542,28 @@ async function runPollDisasterFeed(): Promise<void> {
         batch.set(db.collection("disasterEventsSent").doc(sentDocId), {
           eventId: entryId, watcheeId, sentAt: Timestamp.now(),
         });
+        disasterAlertWatcheeIds.push(watcheeId);
       }
     }
 
     await batch.commit();
+
+    // FCM プッシュ通知を送信
+    for (const watcheeId of disasterAlertWatcheeIds) {
+      await sendFcmToWatchers({
+        watcheeId,
+        notifType: "disaster_alert",
+        ...buildFcmMessage("disaster_alert", "見守られる方"),
+        data: { disasterCategory: category ?? "" },
+      });
+    }
+    for (const watcheeId of resolvedWatcheeIds) {
+      await sendFcmToWatchers({
+        watcheeId,
+        notifType: "disaster_resolved",
+        ...buildFcmMessage("disaster_resolved", "見守られる方"),
+      });
+    }
     await db.collection("processedFeedEntries").doc(safeId).set({
       entryId, processedAt: Timestamp.now(), category,
     });
