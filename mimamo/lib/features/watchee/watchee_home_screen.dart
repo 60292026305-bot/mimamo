@@ -80,6 +80,82 @@ class _WatcheeHomeScreenState extends ConsumerState<WatcheeHomeScreen>
     }
   }
 
+  Future<void> _showDisplayNameDialog(BuildContext context) async {
+    String currentName = '';
+    try {
+      final doc = await FirebaseFirestore.instance
+          .collection('users')
+          .doc(_uid)
+          .get();
+      currentName = doc.data()?['displayName'] as String? ?? '';
+    } catch (_) {}
+
+    if (!context.mounted) return;
+
+    final controller = TextEditingController(text: currentName);
+    final result = await showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('表示名を設定'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              '見守る方に表示される名前です。',
+              style: TextStyle(fontSize: 13, color: MimamoColors.textSecondary),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: controller,
+              decoration: const InputDecoration(
+                labelText: 'お名前',
+                hintText: '例：田中 太郎',
+                border: OutlineInputBorder(),
+              ),
+              autofocus: true,
+              maxLength: 30,
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: const Text('キャンセル'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(ctx).pop(controller.text.trim()),
+            child: const Text('保存'),
+          ),
+        ],
+      ),
+    );
+    controller.dispose();
+    if (result == null || result.isEmpty) return;
+    try {
+      await FirebaseFirestore.instance
+          .collection('users')
+          .doc(_uid)
+          .update({'displayName': result});
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text('表示名を「$result」に設定しました'),
+          behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        ));
+      }
+    } catch (e) {
+      debugPrint('[WatcheeHome] displayName 更新失敗: $e');
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+          content: Text('保存に失敗しました。もう一度お試しください。'),
+          backgroundColor: MimamoColors.alertDanger,
+          behavior: SnackBarBehavior.floating,
+        ));
+      }
+    }
+  }
+
   Future<void> _loadDeviceBattery() async {
     try {
       final level = await Battery().batteryLevel;
@@ -219,6 +295,12 @@ class _WatcheeHomeScreenState extends ConsumerState<WatcheeHomeScreen>
       appBar: AppBar(
         title: const Text('mimamo'),
         actions: [
+          // 表示名設定ボタン
+          IconButton(
+            icon: const Icon(Icons.person_outline),
+            tooltip: '表示名を設定',
+            onPressed: () => _showDisplayNameDialog(context),
+          ),
           IconButton(
             icon: const Icon(Icons.qr_code_2),
             tooltip: 'ペアリングコード',

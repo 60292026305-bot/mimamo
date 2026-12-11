@@ -11,6 +11,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../core/mimamo_colors.dart';
 import '../../core/providers.dart';
 import '../auth/role_selection_screen.dart';
 import '../region/region_setup_screen.dart';
@@ -168,26 +169,26 @@ class _PermissionExplanationScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
 
     return Scaffold(
+      backgroundColor: MimamoColors.background,
       body: SafeArea(
-        child: Padding(
+        child: SingleChildScrollView(
           padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 40),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Spacer(),
+              const SizedBox(height: 20),
               Center(
                 child: Container(
                   width: 88,
                   height: 88,
                   decoration: BoxDecoration(
-                    color: colorScheme.primaryContainer,
+                    color: MimamoColors.primaryContainer,
                     shape: BoxShape.circle,
                   ),
-                  child: Icon(Icons.notifications_active_outlined,
-                      size: 48, color: colorScheme.onPrimaryContainer),
+                  child: const Icon(Icons.notifications_active_outlined,
+                      size: 48, color: MimamoColors.primary),
                 ),
               ),
               const SizedBox(height: 32),
@@ -208,7 +209,7 @@ class _PermissionExplanationScreen extends StatelessWidget {
                 textAlign: TextAlign.center,
                 style: TextStyle(fontSize: 16, height: 1.6),
               ),
-              const Spacer(),
+              const SizedBox(height: 48),
               FilledButton(
                 onPressed: onAllow,
                 style: FilledButton.styleFrom(
@@ -220,6 +221,7 @@ class _PermissionExplanationScreen extends StatelessWidget {
                 onPressed: onSkip,
                 child: const Text('今は許可しない'),
               ),
+              const SizedBox(height: 20),
             ],
           ),
         ),
