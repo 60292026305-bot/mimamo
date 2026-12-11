@@ -12,6 +12,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/mimamo_colors.dart';
 import '../../services/pairing_service.dart';
 import 'pairing_provider.dart';
 
@@ -123,7 +124,7 @@ class _PairListScreenState extends ConsumerState<PairListScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(state.message),
-          backgroundColor: Theme.of(context).colorScheme.error,
+          backgroundColor: MimamoColors.alertDanger,
           behavior: SnackBarBehavior.floating,
         ),
       );
@@ -136,7 +137,6 @@ class _PairListScreenState extends ConsumerState<PairListScreen> {
   // ────────────────────────────────────────
 
   Future<void> _confirmDissolve(BuildContext context, PairInfo pair) async {
-    final colorScheme = Theme.of(context).colorScheme;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -146,7 +146,7 @@ class _PairListScreenState extends ConsumerState<PairListScreen> {
         icon: Icon(
           Icons.link_off,
           size: 36.0,
-          color: colorScheme.error,
+          color: MimamoColors.alertDanger,
         ),
         title: const Text('ペアリングを解除しますか？'),
         content: Column(
@@ -155,14 +155,14 @@ class _PairListScreenState extends ConsumerState<PairListScreen> {
             Text(
               'ペアリングを解除すると、相手の安否情報を確認できなくなります。',
               style: Theme.of(ctx).textTheme.bodyMedium?.copyWith(
-                    color: colorScheme.onSurfaceVariant,
+                    color: MimamoColors.textSecondary,
                   ),
             ),
             const SizedBox(height: 12.0),
             Container(
               padding: const EdgeInsets.all(12.0),
               decoration: BoxDecoration(
-                color: colorScheme.surfaceContainerHighest,
+                color: MimamoColors.surfaceVariant,
                 borderRadius: BorderRadius.circular(8.0),
               ),
               child: Row(
@@ -170,14 +170,14 @@ class _PairListScreenState extends ConsumerState<PairListScreen> {
                   Icon(
                     Icons.notifications_active_outlined,
                     size: 16.0,
-                    color: colorScheme.onSurfaceVariant,
+                    color: MimamoColors.textSecondary,
                   ),
                   const SizedBox(width: 8.0),
                   Expanded(
                     child: Text(
                       '解除後、相手にも通知が届きます。',
                       style: Theme.of(ctx).textTheme.bodySmall?.copyWith(
-                            color: colorScheme.onSurfaceVariant,
+                            color: MimamoColors.textSecondary,
                           ),
                     ),
                   ),
@@ -195,8 +195,8 @@ class _PairListScreenState extends ConsumerState<PairListScreen> {
           FilledButton(
             onPressed: () => Navigator.of(ctx).pop(true),
             style: FilledButton.styleFrom(
-              backgroundColor: colorScheme.error,
-              foregroundColor: colorScheme.onError,
+              backgroundColor: MimamoColors.alertDanger,
+              foregroundColor: Colors.white,
             ),
             child: const Text('解除する'),
           ),
@@ -227,6 +227,7 @@ class _PairListScreenState extends ConsumerState<PairListScreen> {
         : '見守っている方の一覧';
 
     return Scaffold(
+      backgroundColor: MimamoColors.background,
       appBar: AppBar(
         title: Text(title),
         centerTitle: true,
@@ -282,7 +283,7 @@ class _PairListScreenState extends ConsumerState<PairListScreen> {
             Icon(
               Icons.error_outline,
               size: 56.0,
-              color: colorScheme.error,
+              color: MimamoColors.alertDanger,
             ),
             const SizedBox(height: 16.0),
             Text(
@@ -295,7 +296,7 @@ class _PairListScreenState extends ConsumerState<PairListScreen> {
             Text(
               message,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: colorScheme.onSurfaceVariant,
+                    color: MimamoColors.textSecondary,
                   ),
               textAlign: TextAlign.center,
             ),
@@ -331,13 +332,13 @@ class _PairListScreenState extends ConsumerState<PairListScreen> {
               width: 80.0,
               height: 80.0,
               decoration: BoxDecoration(
-                color: colorScheme.surfaceContainerHighest,
+                color: MimamoColors.surfaceVariant,
                 shape: BoxShape.circle,
               ),
               child: Icon(
                 Icons.people_outline,
                 size: 40.0,
-                color: colorScheme.onSurfaceVariant,
+                color: MimamoColors.textSecondary,
               ),
             ),
             const SizedBox(height: 24.0),
@@ -352,7 +353,7 @@ class _PairListScreenState extends ConsumerState<PairListScreen> {
             Text(
               emptyDesc,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: colorScheme.onSurfaceVariant,
+                    color: MimamoColors.textSecondary,
                   ),
               textAlign: TextAlign.center,
             ),
@@ -400,8 +401,8 @@ class _PairListScreenState extends ConsumerState<PairListScreen> {
             Container(
               width: 48.0,
               height: 48.0,
-              decoration: BoxDecoration(
-                color: colorScheme.primaryContainer,
+              decoration: const BoxDecoration(
+                color: MimamoColors.primaryContainer,
                 shape: BoxShape.circle,
               ),
               child: Icon(
@@ -409,7 +410,7 @@ class _PairListScreenState extends ConsumerState<PairListScreen> {
                     ? Icons.elderly
                     : Icons.favorite_outline,
                 size: 24.0,
-                color: colorScheme.onPrimaryContainer,
+                color: MimamoColors.primaryDark,
               ),
             ),
             const SizedBox(width: 16.0),
@@ -422,7 +423,7 @@ class _PairListScreenState extends ConsumerState<PairListScreen> {
                   Text(
                     counterpartLabel,
                     style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                          color: colorScheme.onSurfaceVariant,
+                          color: MimamoColors.textSecondary,
                         ),
                   ),
                   const SizedBox(height: 2.0),
@@ -471,7 +472,7 @@ class _PairListScreenState extends ConsumerState<PairListScreen> {
             IconButton(
               icon: const Icon(Icons.link_off),
               tooltip: 'ペアリングを解除',
-              color: colorScheme.error,
+              color: MimamoColors.alertDanger,
               onPressed: () => _confirmDissolve(context, pair),
             ),
           ],
